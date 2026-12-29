@@ -1,200 +1,188 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
 <title>Ahmadi Glass Dock</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+margin:0;padding:20px;
+background:#101827;color:white;
+font-family:sans-serif;
 }
-
-body {
-  margin: 0;
-  padding: 20px;
-  background: #101827;
-  color: white;
-  font-family: sans-serif;
-  text-align: center;
+main{max-width:430px;margin:auto}
+h1{text-align:center;color:#72dfff;font-size:23px}
+p{text-align:center;color:#b8cbdc;line-height:1.8}
+.panel{
+background:#1b2b40;
+padding:17px;border-radius:20px;
+margin-top:20px;
 }
-
-h2 {
-  color: #69d9ff;
+.preview{
+height:260px;
+border-radius:18px;
+background:
+radial-gradient(circle at 30% 20%,#447ca8,transparent 40%),
+linear-gradient(145deg,#132c49,#172039 55%,#35546b);
+position:relative;
+overflow:hidden;
+margin-top:15px;
 }
-
-p {
-  color: #c5d5e8;
-  font-size: 14px;
-  line-height: 1.8;
+.dock{
+position:absolute;
+bottom:24px;
+left:50%;
+transform:translateX(-50%);
+width:90%;
+height:68px;
+border-radius:40px;
+display:flex;
+align-items:center;
+justify-content:space-evenly;
+direction:ltr;
+background:rgba(255,255,255,.18);
+border:1px solid rgba(255,255,255,.48);
+backdrop-filter:blur(16px);
+-webkit-backdrop-filter:blur(16px);
+box-shadow:0 8px 25px #0005,inset 0 1px 3px #ffffff80;
 }
-
-button, input {
-  margin: 10px 0;
+.dock.off{display:none}
+.appicon{
+width:42px;height:42px;
+border-radius:13px;
+display:grid;place-items:center;
+background:#ffffff28;
+font-size:22px;
 }
-
-button {
-  background: #168fc9;
-  color: white;
-  border: none;
-  padding: 13px 22px;
-  border-radius: 12px;
-  font-size: 15px;
+label{display:block;margin:15px 0 7px}
+input[type=range]{width:100%;accent-color:#38c8ff}
+input[type=file]{width:100%;margin-top:12px}
+button{
+background:#159ed4;color:white;
+border:0;border-radius:12px;
+padding:13px 20px;font-size:15px;
+margin-top:15px;
 }
-
-#preview {
-  width: 100%;
-  max-width: 350px;
-  margin: 18px auto;
-  border-radius: 15px;
-  overflow: hidden;
-  background: #26364a;
-}
-
-canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-#download {
-  display: none;
-}
+.row{display:flex;justify-content:space-between}
 </style>
 </head>
 
 <body>
+<main>
 
-<h2>AHMADI GLASS DOCK</h2>
+<h1>✨ AHMADI GLASS DOCK</h1>
+<p>طراحی حباب شیشه‌ای برای Galaxy A06</p>
 
-<p>
-تصویر زمینه گوشی را انتخاب کن تا حباب
-شیشه‌ای پشت آیکون‌ها ساخته شود.
-</p>
+<div class="panel">
+<strong>پیش‌نمایش زنده</strong>
 
-<input type="file" id="photo" accept="image/*">
-
-<div id="preview">
-<canvas id="canvas"></canvas>
+<div class="preview" id="preview">
+<div class="dock" id="dock">
+<div class="appicon">🌐</div>
+<div class="appicon">📷</div>
+<div class="appicon">💬</div>
+<div class="appicon">▶️</div>
+<div class="appicon">📞</div>
+</div>
 </div>
 
-<button id="download" onclick="saveImage()">
-دانلود تصویر زمینه
-</button>
+<label>انتخاب تصویر زمینه</label>
+<input type="file" id="wallpaper" accept="image/*">
 
-<p id="status">منتظر انتخاب تصویر هستیم...</p>
+<label class="row">
+<span>عرض حباب</span>
+<span id="widthValue">90%</span>
+</label>
+<input type="range" id="width" min="60" max="100" value="90">
+
+<label class="row">
+<span>ارتفاع حباب</span>
+<span id="heightValue">68</span>
+</label>
+<input type="range" id="height" min="45" max="100" value="68">
+
+<label class="row">
+<span>شفافیت شیشه</span>
+<span id="opacityValue">18%</span>
+</label>
+<input type="range" id="opacity" min="5" max="45" value="18">
+
+<label class="row">
+<span>میزان محوشدگی</span>
+<span id="blurValue">16</span>
+</label>
+<input type="range" id="blur" min="0" max="30" value="16">
+
+<button id="toggle">خاموش کردن حباب</button>
+<button id="reset">بازگشت به تنظیمات اولیه</button>
+</div>
+
+<p>AHMADI GLASS DOCK · VERSION 2.0</p>
+
+</main>
 
 <script>
-const photo = document.getElementById("photo");
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-const statusText = document.getElementById("status");
-const downloadBtn = document.getElementById("download");
+const dock=document.getElementById("dock");
+const preview=document.getElementById("preview");
 
-let ready = false;
+const controls=["width","height","opacity","blur"];
 
-photo.addEventListener("change", function() {
+function update(){
+const w=width.value;
+const h=height.value;
+const o=opacity.value;
+const b=blur.value;
 
-  const file = this.files[0];
+dock.style.width=w+"%";
+dock.style.height=h+"px";
+dock.style.background=`rgba(255,255,255,${o/100})`;
+dock.style.backdropFilter=`blur(${b}px)`;
+dock.style.webkitBackdropFilter=`blur(${b}px)`;
 
-  if (!file) return;
+widthValue.textContent=w+"%";
+heightValue.textContent=h;
+opacityValue.textContent=o+"%";
+blurValue.textContent=b;
+}
 
-  const image = new Image();
-
-  image.onload = function() {
-
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
-
-    const w = canvas.width;
-    const h = canvas.height;
-
-    // تصویر اصلی
-    ctx.drawImage(image, 0, 0, w, h);
-
-    // محل حباب
-    const pillW = w * 0.93;
-    const pillH = h * 0.087;
-    const x = (w - pillW) / 2;
-    const y = h * 0.886 - pillH / 2;
-    const radius = pillH / 2;
-
-    // سایه حباب
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.28)";
-    ctx.shadowBlur = w * 0.025;
-    ctx.shadowOffsetY = h * 0.004;
-
-    const pill = new Path2D();
-    pill.roundRect(x, y, pillW, pillH, radius);
-
-    ctx.fillStyle = "rgba(255,255,255,0.08)";
-    ctx.fill(pill);
-    ctx.restore();
-
-    // محو کردن تصویر زیر شیشه
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(x, y, pillW, pillH, radius);
-    ctx.clip();
-
-    ctx.filter = `blur(${Math.max(4,w*0.018)}px)`;
-    ctx.drawImage(image, 0, 0, w, h);
-    ctx.filter = "none";
-
-    // رنگ شیشه
-    const glass = ctx.createLinearGradient(
-      x, y, x, y + pillH
-    );
-
-    glass.addColorStop(0, "rgba(255,255,255,0.27)");
-    glass.addColorStop(0.45, "rgba(220,240,255,0.13)");
-    glass.addColorStop(1, "rgba(255,255,255,0.08)");
-
-    ctx.fillStyle = glass;
-    ctx.fillRect(x, y, pillW, pillH);
-
-    // حاشیه شیشه
-    ctx.strokeStyle = "rgba(255,255,255,0.48)";
-    ctx.lineWidth = Math.max(1,w*0.0015);
-    ctx.stroke();
-
-    // انعکاس نور
-    const shine = ctx.createLinearGradient(
-      x, y, x, y + pillH * 0.45
-    );
-
-    shine.addColorStop(0, "rgba(255,255,255,0.35)");
-    shine.addColorStop(1, "rgba(255,255,255,0)");
-
-    ctx.fillStyle = shine;
-    ctx.fillRect(x, y, pillW, pillH * 0.45);
-
-    ctx.restore();
-
-    ready = true;
-    downloadBtn.style.display = "inline-block";
-    statusText.textContent = "حباب شیشه‌ای آماده شد! ✨";
-  };
-
-  image.onerror = function() {
-    statusText.textContent = "تصویر قابل خواندن نیست.";
-  };
-
-  image.src = URL.createObjectURL(file);
-
+controls.forEach(id=>{
+document.getElementById(id).addEventListener("input",update);
 });
 
-function saveImage() {
+document.getElementById("wallpaper").addEventListener("change",e=>{
+const file=e.target.files[0];
+if(!file)return;
 
-  if (!ready) return;
+const reader=new FileReader();
+reader.onload=()=>{
+preview.style.backgroundImage=`url("${reader.result}")`;
+preview.style.backgroundSize="cover";
+preview.style.backgroundPosition="center";
+};
+reader.readAsDataURL(file);
+});
 
-  const link = document.createElement("a");
-  link.download = "Ahmadi-Glass-Dock.png";
-  link.href = canvas.toDataURL("image/png");
-  link.click();
+document.getElementById("toggle").onclick=()=>{
+dock.classList.toggle("off");
+document.getElementById("toggle").textContent=
+dock.classList.contains("off")?"روشن کردن حباب":"خاموش کردن حباب";
+};
 
-}
+document.getElementById("reset").onclick=()=>{
+width.value=90;
+height.value=68;
+opacity.value=18;
+blur.value=16;
+dock.classList.remove("off");
+document.getElementById("toggle").textContent="خاموش کردن حباب";
+update();
+};
+
+update();
 </script>
 
 </body>
