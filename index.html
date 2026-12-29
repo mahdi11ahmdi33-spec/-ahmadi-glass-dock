@@ -1,189 +1,83 @@
 
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>Ahmadi Glass Dock</title>
+const dock = document.getElementById("dock");
+const preview = document.getElementById("preview");
 
-<style>
-*{box-sizing:border-box}
-body{
-margin:0;padding:20px;
-background:#101827;color:white;
-font-family:sans-serif;
-}
-main{max-width:430px;margin:auto}
-h1{text-align:center;color:#72dfff;font-size:23px}
-p{text-align:center;color:#b8cbdc;line-height:1.8}
-.panel{
-background:#1b2b40;
-padding:17px;border-radius:20px;
-margin-top:20px;
-}
-.preview{
-height:260px;
-border-radius:18px;
-background:
-radial-gradient(circle at 30% 20%,#447ca8,transparent 40%),
-linear-gradient(145deg,#132c49,#172039 55%,#35546b);
-position:relative;
-overflow:hidden;
-margin-top:15px;
-}
-.dock{
-position:absolute;
-bottom:24px;
-left:50%;
-transform:translateX(-50%);
-width:90%;
-height:68px;
-border-radius:40px;
-display:flex;
-align-items:center;
-justify-content:space-evenly;
-direction:ltr;
-background:rgba(255,255,255,.18);
-border:1px solid rgba(255,255,255,.48);
-backdrop-filter:blur(16px);
--webkit-backdrop-filter:blur(16px);
-box-shadow:0 8px 25px #0005,inset 0 1px 3px #ffffff80;
-}
-.dock.off{display:none}
-.appicon{
-width:42px;height:42px;
-border-radius:13px;
-display:grid;place-items:center;
-background:#ffffff28;
-font-size:22px;
-}
-label{display:block;margin:15px 0 7px}
-input[type=range]{width:100%;accent-color:#38c8ff}
-input[type=file]{width:100%;margin-top:12px}
-button{
-background:#159ed4;color:white;
-border:0;border-radius:12px;
-padding:13px 20px;font-size:15px;
-margin-top:15px;
-}
-.row{display:flex;justify-content:space-between}
-</style>
-</head>
+const widthInput = document.getElementById("width");
+const heightInput = document.getElementById("height");
+const opacityInput = document.getElementById("opacity");
+const blurInput = document.getElementById("blur");
 
-<body>
-<main>
+const widthValue = document.getElementById("widthValue");
+const heightValue = document.getElementById("heightValue");
+const opacityValue = document.getElementById("opacityValue");
+const blurValue = document.getElementById("blurValue");
 
-<h1>✨ AHMADI GLASS DOCK</h1>
-<p>طراحی حباب شیشه‌ای برای Galaxy A06</p>
+const toggleButton = document.getElementById("toggle");
+const resetButton = document.getElementById("reset");
+const wallpaperInput = document.getElementById("wallpaper");
 
-<div class="panel">
-<strong>پیش‌نمایش زنده</strong>
+function update() {
+  const w = widthInput.value;
+  const h = heightInput.value;
+  const o = opacityInput.value;
+  const b = blurInput.value;
 
-<div class="preview" id="preview">
-<div class="dock" id="dock">
-<div class="appicon">🌐</div>
-<div class="appicon">📷</div>
-<div class="appicon">💬</div>
-<div class="appicon">▶️</div>
-<div class="appicon">📞</div>
-</div>
-</div>
+  dock.style.width = w + "%";
+  dock.style.height = h + "px";
 
-<label>انتخاب تصویر زمینه</label>
-<input type="file" id="wallpaper" accept="image/*">
+  dock.style.background =
+    `rgba(255,255,255,${o / 100})`;
 
-<label class="row">
-<span>عرض حباب</span>
-<span id="widthValue">90%</span>
-</label>
-<input type="range" id="width" min="60" max="100" value="90">
+  dock.style.backdropFilter = `blur(${b}px)`;
+  dock.style.webkitBackdropFilter = `blur(${b}px)`;
 
-<label class="row">
-<span>ارتفاع حباب</span>
-<span id="heightValue">68</span>
-</label>
-<input type="range" id="height" min="45" max="100" value="68">
-
-<label class="row">
-<span>شفافیت شیشه</span>
-<span id="opacityValue">18%</span>
-</label>
-<input type="range" id="opacity" min="5" max="45" value="18">
-
-<label class="row">
-<span>میزان محوشدگی</span>
-<span id="blurValue">16</span>
-</label>
-<input type="range" id="blur" min="0" max="30" value="16">
-
-<button id="toggle">خاموش کردن حباب</button>
-<button id="reset">بازگشت به تنظیمات اولیه</button>
-</div>
-
-<p>AHMADI GLASS DOCK · VERSION 2.0</p>
-
-</main>
-
-<script>
-const dock=document.getElementById("dock");
-const preview=document.getElementById("preview");
-
-const controls=["width","height","opacity","blur"];
-
-function update(){
-const w=width.value;
-const h=height.value;
-const o=opacity.value;
-const b=blur.value;
-
-dock.style.width=w+"%";
-dock.style.height=h+"px";
-dock.style.background=`rgba(255,255,255,${o/100})`;
-dock.style.backdropFilter=`blur(${b}px)`;
-dock.style.webkitBackdropFilter=`blur(${b}px)`;
-
-widthValue.textContent=w+"%";
-heightValue.textContent=h;
-opacityValue.textContent=o+"%";
-blurValue.textContent=b;
+  widthValue.textContent = w + "%";
+  heightValue.textContent = h;
+  opacityValue.textContent = o + "%";
+  blurValue.textContent = b;
 }
 
-controls.forEach(id=>{
-document.getElementById(id).addEventListener("input",update);
+[widthInput, heightInput, opacityInput, blurInput]
+.forEach(input => {
+  input.addEventListener("input", update);
 });
 
-document.getElementById("wallpaper").addEventListener("change",e=>{
-const file=e.target.files[0];
-if(!file)return;
+wallpaperInput.addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (!file) return;
 
-const reader=new FileReader();
-reader.onload=()=>{
-preview.style.backgroundImage=`url("${reader.result}")`;
-preview.style.backgroundSize="cover";
-preview.style.backgroundPosition="center";
-};
-reader.readAsDataURL(file);
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    preview.style.backgroundImage =
+      `url("${reader.result}")`;
+
+    preview.style.backgroundSize = "cover";
+    preview.style.backgroundPosition = "center";
+  };
+
+  reader.readAsDataURL(file);
 });
 
-document.getElementById("toggle").onclick=()=>{
-dock.classList.toggle("off");
-document.getElementById("toggle").textContent=
-dock.classList.contains("off")?"روشن کردن حباب":"خاموش کردن حباب";
-};
+toggleButton.addEventListener("click", () => {
+  dock.classList.toggle("off");
 
-document.getElementById("reset").onclick=()=>{
-width.value=90;
-height.value=68;
-opacity.value=18;
-blur.value=16;
-dock.classList.remove("off");
-document.getElementById("toggle").textContent="خاموش کردن حباب";
+  toggleButton.textContent =
+    dock.classList.contains("off")
+    ? "روشن کردن حباب"
+    : "خاموش کردن حباب";
+});
+
+resetButton.addEventListener("click", () => {
+  widthInput.value = 90;
+  heightInput.value = 68;
+  opacityInput.value = 18;
+  blurInput.value = 16;
+
+  dock.classList.remove("off");
+  toggleButton.textContent = "خاموش کردن حباب";
+
+  update();
+});
+
 update();
-};
-
-update();
-</script>
-
-</body>
-</html>
